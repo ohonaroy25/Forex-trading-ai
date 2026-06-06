@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURORA FX AI</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #050d1a; color: #c8d8f0; font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 2px; }
+.header { background: #080f20; border-bottom: 1px solid #1a3050; padding: 14px 20px; position: sticky; top: 0; z-index: 100; }
+.header-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #2a6acc; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle,#0a2a5a,#050d1a); font-size: 16px; position: relative; }
+.dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: #00ff88; box-shadow: 0 0 8px #00ff88; animation: pulse 2s infinite; }
+.logo-title { font-size: 18px; font-weight: 800; letter-spacing: 2px; color: #90ccff; }
+.logo-sub { font-size: 10px; color: #3a6080; letter-spacing: 1.5px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { padding: 7px 12px; font-size: 12px; border-radius: 6px; cursor: pointer; border: 1px solid #1a3050; background: transparent; color: #4a6080; transition: all 0.2s; font-family: inherit; }
+.tab.active { background: #1a3a6a; border-color: #2a6acc; color: #80c0ff; }
+.main { max-width: 980px; margin: 0 auto; padding: 20px 16px; }
+.grid2 { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+@media(max-width:700px){ .grid2 { grid-template-columns: 1fr; } }
+.card { background: rgba(8,18,36,0.95); border: 1px solid #1a3a5a; border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+.card-title { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: #4a7aa0; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #1a3050; }
+.field { margin-bottom: 13px; }
+.lbl { font-size: 11px; color: #4a7aa0; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; display: block; }
+.inp { background: #060e1e; border: 1px solid #1a3050; border-radius: 6px; color: #c8d8f0; padding: 10px 12px; font-size: 13px; width: 100%; outline: none; transition: border 0.2s; font-family: inherit; }
+.inp:focus { border-color: #2a7fff; }
+.inp option { background: #060e1e; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.upload-zone { border: 2px dashed #1a3a5a; border-radius: 8px; padding: 22px 16px; text-align: center; cursor: pointer; background: #060e1c; transition: all 0.2s; position: relative; overflow: hidden; }
+.upload-zone:hover { border-color: #2a6acc; background: #0a1628; }
+.upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 0; }
+.preview-wrap { position: relative; }
+.preview-img { width: 100%; border-radius: 8px; border: 1px solid #1a3a5a; max-height: 170px; object-fit: cover; display: block; }
+.remove-btn { position: absolute; top: 6px; right: 6px; background: #c03050; border: none; border-radius: 50%; width: 26px; height: 26px; color: #fff; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.upload-ok { font-size: 11px; color: #00ff88; text-align: center; margin-top: 6px; padding: 4px 8px; background: #002210; border-radius: 4px; }
+.btn { width: 100%; padding: 13px; background: linear-gradient(135deg,#1a4a8a,#0a2a5a); border: 1px solid #2a6acc; border-radius: 8px; color: #70b8ff; font-size: 14px; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.btn:hover:not(:disabled) { background: linear-gradient(135deg,#2a5aa0,#1a3a6a); box-shadow: 0 0 20px #2a6acc44; color: #a0d0ff; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-sm { width: auto; padding: 10px 18px; white-space: nowrap; }
+.out-state { min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; }
+.grid-bg { background-image: linear-gradient(rgba(30,60,100,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(30,60,100,0.06) 1px,transparent 1px); background-size: 40px 40px; }
+.shimmer-bar { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg,transparent,#2a6acc,transparent); animation: shimmer 1.5s infinite; }
+.sec-head { color: #4a9aff; font-weight: 700; margin-top: 18px; margin-bottom: 7px; font-size: 13px; padding-top: 14px; border-top: 1px solid #1a3050; }
+.sec-head:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+.list-item { color: #b0c8e8; padding: 4px 0 4px 14px; font-size: 13px; line-height: 1.7; border-left: 2px solid #1a3a5a; margin: 3px 0; }
+.text-line { color: #90a8c8; font-size: 13px; line-height: 1.8; }
+.disclaimer { margin-top: 18px; padding-top: 12px; border-top: 1px solid #1a3050; font-size: 11px; color: #2a4060; line-height: 1.8; font-style: italic; }
+.score-item { margin-bottom: 12px; }
+.score-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; color: #8899bb; }
+.score-track { height: 6px; background: #0d1a2e; border-radius: 3px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 3px; transition: width 1.2s ease; }
+.calc-result-box { background: #060e1c; border: 1px solid #1a3050; border-radius: 10px; padding: 20px; margin-top: 6px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.calc-item { background: #080f1e; border: 1px solid #1a3050; border-radius: 8px; padding: 14px; text-align: center; }
+.calc-label { font-size: 11px; color: #4a7aa0; margin-bottom: 6px; }
+.calc-val { font-size: 22px; font-weight: 800; }
+.news-flex { display: flex; gap: 10px; align-items: center; }
+.news-card { background: #060e1c; border: 1px solid #1a3050; border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+.news-top { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.news-title { font-size: 13px; color: #b0c8e8; line-height: 1.6; flex: 1; }
+.impact-badge { font-size: 11px; border-radius: 4px; padding: 3px 8px; font-weight: 700; white-space: nowrap; border: 1px solid; }
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 16px; }
+@media(max-width:600px){ .stats-grid { grid-template-columns: repeat(2,1fr); } }
+.j-card { background: #060e1c; border: 1px solid #1a3050; border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+.j-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+.j-info { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.j-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media(max-width:500px){ .j-fields { grid-template-columns: 1fr 1fr; } }
+.del-btn { background: none; border: 1px solid #2a1a2a; border-radius: 4px; color: #884455; cursor: pointer; font-size: 11px; padding: 3px 10px; font-family: inherit; }
+.verdict-box { text-align: center; margin-top: 14px; font-size: 13px; font-weight: 700; padding: 10px; border-radius: 6px; background: #080f1e; }
+.tracker-bar-wrap { margin-bottom: 14px; }
+.tracker-bar-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; color: #8899bb; }
+.tracker-bar-track { height: 10px; background: #0d1a2e; border-radius: 5px; overflow: hidden; }
+.tracker-bar-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease, background 0.3s; }
+.warning-box { margin-top: 12px; padding: 10px; background: #1a0a0a; border: 1px solid #ff4466; border-radius: 6px; color: #ff6688; font-size: 12px; text-align: center; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+@keyframes shimmer { 0%{transform:translateX(-100%)}100%{transform:translateX(100%)} }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+.fade-in { animation: fadeIn 0.4s ease; }
+.pulse { animation: pulse 2s infinite; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">&#9672;<div class="dot"></div></div>
+      <div>
+        <div class="logo-title">AURORA FX AI</div>
+        <div class="logo-sub">প্রফেশনাল মার্কেট বিশ্লেষক</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('analyze')">&#11041; বিশ্লেষণ</button>
+      <button class="tab" onclick="showTab('calc')">&#129522; ক্যালকুলেটর</button>
+      <button class="tab" onclick="showTab('news')">&#128240; নিউজ</button>
+      <button class="tab" onclick="showTab('journal')">&#128203; জার্নাল</button>
+      <button onclick="document.getElementById('settings-modal').style.display='flex'" style="padding:7px 12px;font-size:12px;border-radius:6px;cursor:pointer;border:1px solid #1a3050;background:transparent;color:#4a6080;font-family:inherit">&#9881; Key</button>
+    </div>
+  </div>
+</div>
+
+
+  <!-- সেটিংস মোডাল -->
+  <div id="settings-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:999;align-items:center;justify-content:center">
+    <div style="background:#0a1628;border:1px solid #2a6acc;border-radius:12px;padding:28px;max-width:400px;width:90%;margin:20px">
+      <div style="font-size:16px;font-weight:700;color:#90ccff;margin-bottom:6px">API Key সেটআপ</div>
+      <div style="font-size:12px;color:#4a7aa0;margin-bottom:20px">আপনার OpenRouter API Key দিন। এটা শুধু আপনার ফোনে সেভ থাকবে।</div>
+      <label style="font-size:11px;color:#4a7aa0;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;display:block">Gemini API Key</label>
+      <input id="key-input" type="password" placeholder="আপনার API Key এখানে দিন..." style="background:#060e1e;border:1px solid #1a3050;border-radius:6px;color:#c8d8f0;padding:10px 12px;font-size:13px;width:100%;outline:none;margin-bottom:16px;font-family:inherit">
+      <button onclick="saveKey()" style="width:100%;padding:12px;background:linear-gradient(135deg,#1a4a8a,#0a2a5a);border:1px solid #2a6acc;border-radius:8px;color:#70b8ff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">সেভ করুন</button>
+      <div style="font-size:11px;color:#3a6080;margin-top:12px;text-align:center">Key পেতে: openrouter.ai → API Keys → Create</div>
+    </div>
+  </div>
+
+<div class="main">
+
+  <!-- বিশ্লেষণ ট্যাব -->
+  <div id="tab-analyze">
+    <div class="grid2">
+      <div>
+        <div class="card">
+          <div class="card-title">&#11041; মার্কেট তথ্য দিন</div>
+          <div class="field">
+            <label class="lbl">মার্কেট</label>
+            <select class="inp" id="market">
+              <option>XAUUSD (Gold)</option><option>EURUSD</option><option>GBPUSD</option>
+              <option>USDJPY</option><option>GBPJPY</option><option>AUDUSD</option>
+              <option>USDCAD</option><option>XAGUSD (Silver)</option><option>BTCUSD</option>
+              <option>ETHUSD</option><option>US30</option><option>NAS100</option>
+              <option>SPX500</option><option>USOIL</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">বর্তমান মূল্য (ঐচ্ছিক)</label>
+            <input class="inp" id="price" type="text" placeholder="যেমন: 2385.50">
+          </div>
+          <div class="row2 field">
+            <div>
+              <label class="lbl">ব্যালেন্স ($)</label>
+              <input class="inp" id="balance" type="number" value="1000">
+            </div>
+            <div>
+              <label class="lbl">রিস্ক %</label>
+              <input class="inp" id="risk" type="number" value="1" step="0.1" min="0.1" max="5">
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">ট্রেডিং স্টাইল</label>
+            <select class="inp" id="style">
+              <option>স্ক্যাল্পিং</option><option selected>ইন্ট্রাডে</option><option>সুইং</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">অতিরিক্ত তথ্য (ঐচ্ছিক)</label>
+            <textarea class="inp" id="notes" rows="2" placeholder="যেমন: resistance এ আছে, RSI overbought..." style="resize:vertical"></textarea>
+          </div>
+          <div class="field">
+            <label class="lbl">&#128202; চার্ট স্ক্রিনশট (ঐচ্ছিক)</label>
+            <div class="upload-zone" id="upload-zone">
+              <input type="file" accept="image/*" id="fileInput" onchange="handleFile(event)">
+              <div style="font-size:28px;margin-bottom:8px">&#128200;</div>
+              <div style="font-size:13px;color:#4a7aa0;margin-bottom:4px">ক্লিক করুন বা ড্র্যাগ করুন</div>
+              <div style="font-size:11px;color:#2a4060">PNG, JPG সাপোর্টেড</div>
+            </div>
+            <div id="preview-area" style="display:none">
+              <div class="preview-wrap">
+                <img id="preview-img" class="preview-img" src="" alt="chart">
+                <button class="remove-btn" onclick="removeChart()">X</button>
+              </div>
+              <div class="upload-ok">&#10003; চার্ট লোড হয়েছে — AI বিশ্লেষণ করবে</div>
+            </div>
+          </div>
+          <button class="btn" id="analyze-btn" onclick="runAnalysis()">&#9654; বিশ্লেষণ শুরু করুন</button>
+        </div>
+
+        <div class="card" id="decision-card" style="display:none;text-align:center">
+          <div style="font-size:11px;color:#4a7aa0;letter-spacing:1px;margin-bottom:6px">চূড়ান্ত সিদ্ধান্ত</div>
+          <div style="font-size:26px;font-weight:800;letter-spacing:2px;margin:8px 0" id="decision-val">—</div>
+          <div style="font-size:12px;margin-bottom:8px" id="decision-bias"></div>
+          <div id="signal-quality" style="display:none;font-size:13px;font-weight:700;padding:6px 12px;border-radius:6px;background:#060e1c;margin-top:6px"></div>
+          <div id="confirmations" style="display:none;font-size:11px;color:#4a7aa0;margin-top:6px"></div>
+        </div>
+
+        <div class="card" id="score-card" style="display:none">
+          <div class="card-title">&#9672; কনফিডেন্স স্কোর</div>
+          <div id="score-bars"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="padding:0;overflow:hidden;position:relative">
+          <div id="out-empty" class="out-state grid-bg">
+            <div style="font-size:48px;color:#1a3050;margin-bottom:16px">&#9672;</div>
+            <div style="font-size:17px;font-weight:700;color:#2a4a70;margin-bottom:10px">বিশ্লেষণের জন্য অপেক্ষা</div>
+            <div style="font-size:13px;color:#1a3050;line-height:2">বাম দিকে তথ্য দিন এবং<br>বিশ্লেষণ শুরু করুন বাটন চাপুন</div>
+          </div>
+          <div id="out-loading" class="out-state" style="display:none;position:relative">
+            <div class="shimmer-bar"></div>
+            <div style="font-size:30px;color:#2a6acc;margin-bottom:14px" class="pulse">&#9672;</div>
+            <div style="font-size:15px;color:#4a8aee;font-weight:700;margin-bottom:16px">বিশ্লেষণ চলছে...</div>
+            <div style="font-size:12px;color:#2a5080;margin-bottom:6px">মার্কেট স্ট্রাকচার স্ক্যান করছি...</div>
+            <div style="font-size:12px;color:#2a5080;margin-bottom:6px">SMC লিকুইডিটি জোন বিশ্লেষণ করছি...</div>
+            <div style="font-size:12px;color:#2a5080;margin-bottom:6px">রিস্ক প্যারামিটার হিসাব করছি...</div>
+            <div style="font-size:12px;color:#2a5080">ট্রেড সেটআপ তৈরি করছি...</div>
+          </div>
+          <div id="out-result" style="display:none;padding:22px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #1a3050;flex-wrap:wrap;gap:8px">
+              <div style="font-size:15px;font-weight:700;color:#4a9aff">&#9672; AURORA বিশ্লেষণ রিপোর্ট</div>
+              <div style="font-size:11px;color:#3a6080" id="result-time"></div>
+            </div>
+            <div id="chart-in-result" style="display:none;margin-bottom:16px">
+              <img id="result-chart" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;border:1px solid #1a3a5a;display:block" src="" alt="">
+              <div style="font-size:11px;color:#3a6080;text-align:center;margin-top:5px">Aurora AI দ্বারা বিশ্লেষিত চার্ট</div>
+            </div>
+            <div id="result-body"></div>
+            <div class="disclaimer">&#9888; এই বিশ্লেষণ শুধুমাত্র শিক্ষামূলক। আর্থিক পরামর্শ নয়। ট্রেডিংয়ে সর্বদা ঝুঁকি থাকে।</div>
+          </div>
+          <div id="out-error" style="display:none;padding:22px">
+            <div style="color:#ff6688;font-size:14px;line-height:1.8" id="error-txt"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ক্যালকুলেটর ট্যাব -->
+  <div id="tab-calc" style="display:none">
+    <div style="max-width:720px;margin:0 auto">
+
+      <!-- লট সাইজ ক্যালকুলেটর -->
+      <div class="card">
+        <div class="card-title">&#129522; লট সাইজ ক্যালকুলেটর</div>
+        <div class="row2 field">
+          <div>
+            <label class="lbl">অ্যাকাউন্ট ব্যালেন্স ($)</label>
+            <input class="inp" id="c-balance" type="number" value="1000" oninput="calcLot()">
+          </div>
+          <div>
+            <label class="lbl">রিস্ক % প্রতি ট্রেড</label>
+            <input class="inp" id="c-risk" type="number" value="1" step="0.1" min="0.1" max="10" oninput="calcLot()">
+          </div>
+        </div>
+        <div class="row2 field">
+          <div>
+            <label class="lbl">মার্কেট ধরন</label>
+            <select class="inp" id="c-market" onchange="calcLot()">
+              <option value="forex">Forex (EURUSD, GBPUSD)</option>
+              <option value="gold">Gold (XAUUSD)</option>
+              <option value="silver">Silver (XAGUSD)</option>
+              <option value="btc">Bitcoin (BTCUSD)</option>
+              <option value="indices">Indices (US30, NAS100)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">স্টপ লস (পিপ)</label>
+            <input class="inp" id="c-sl" type="number" value="20" min="1" oninput="calcLot()">
+          </div>
+        </div>
+        <div class="calc-result-box">
+          <div style="font-size:12px;font-weight:700;color:#4a7aa0;margin-bottom:16px;letter-spacing:1px">&#128202; হিসাবের ফলাফল</div>
+          <div class="calc-grid">
+            <div class="calc-item">
+              <div class="calc-label">রিস্ক পরিমাণ</div>
+              <div class="calc-val" style="color:#f0c040" id="r-risk-amount">$10.00</div>
+            </div>
+            <div class="calc-item">
+              <div class="calc-label">সাজেস্টেড লট সাইজ</div>
+              <div class="calc-val" style="color:#00ff88" id="r-lot">0.05</div>
+            </div>
+            <div class="calc-item">
+              <div class="calc-label">পিপ ভ্যালু (প্রতি লট)</div>
+              <div class="calc-val" style="color:#4a9aff" id="r-pip">$10.00</div>
+            </div>
+            <div class="calc-item">
+              <div class="calc-label">সর্বোচ্চ লোকসান</div>
+              <div class="calc-val" style="color:#ff4466" id="r-max-loss">$10.00</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;padding:12px;background:#080f1e;border-radius:8px;font-size:12px;color:#6080a0;line-height:1.8" id="lot-advice"></div>
+        </div>
+      </div>
+
+      <!-- রিস্ক/রিওয়ার্ড ক্যালকুলেটর -->
+      <div class="card">
+        <div class="card-title">&#128200; রিস্ক/রিওয়ার্ড ক্যালকুলেটর</div>
+        <div class="row3 field">
+          <div>
+            <label class="lbl">এন্ট্রি মূল্য</label>
+            <input class="inp" id="rr-entry" type="number" step="0.00001" placeholder="1.10000" oninput="calcRR()">
+          </div>
+          <div>
+            <label class="lbl">স্টপ লস</label>
+            <input class="inp" id="rr-sl" type="number" step="0.00001" placeholder="1.09500" oninput="calcRR()">
+          </div>
+          <div>
+            <label class="lbl">টেক প্রফিট</label>
+            <input class="inp" id="rr-tp" type="number" step="0.00001" placeholder="1.11000" oninput="calcRR()">
+          </div>
+        </div>
+        <div class="calc-result-box">
+          <div class="calc-grid">
+            <div class="calc-item">
+              <div class="calc-label">SL দূরত্ব (পিপ)</div>
+              <div class="calc-val" style="color:#ff4466" id="rr-sl-dist">—</div>
+            </div>
+            <div class="calc-item">
+              <div class="calc-label">TP দূরত্ব (পিপ)</div>
+              <div class="calc-val" style="color:#00ff88" id="rr-tp-dist">—</div>
+            </div>
+          </div>
+          <div style="text-align:center;margin-top:14px">
+            <div style="font-size:12px;color:#4a7aa0;margin-bottom:6px">R:R রেশিও</div>
+            <div style="font-size:36px;font-weight:800" id="rr-ratio">—</div>
+          </div>
+          <div class="verdict-box" id="rr-verdict"></div>
+        </div>
+      </div>
+
+      <!-- দৈনিক রিস্ক ট্র্যাকার -->
+      <div class="card">
+        <div class="card-title">&#128201; দৈনিক রিস্ক ট্র্যাকার</div>
+        <div class="row2 field">
+          <div>
+            <label class="lbl">শুরুর ব্যালেন্স ($)</label>
+            <input class="inp" id="dt-balance" type="number" value="1000" oninput="calcDaily()">
+          </div>
+          <div>
+            <label class="lbl">আজকের মোট লোকসান ($)</label>
+            <input class="inp" id="dt-loss" type="number" value="0" min="0" oninput="calcDaily()">
+          </div>
+        </div>
+        <div class="calc-result-box">
+          <div class="tracker-bar-wrap">
+            <div class="tracker-bar-row">
+              <span>দৈনিক লোকসান (সীমা: ৩%)</span>
+              <span id="dt-pct" style="font-weight:700">0%</span>
+            </div>
+            <div class="tracker-bar-track">
+              <div class="tracker-bar-fill" id="dt-bar" style="width:0%;background:linear-gradient(90deg,#00ff88,#f0c040)"></div>
+            </div>
+          </div>
+          <div class="calc-grid">
+            <div class="calc-item">
+              <div class="calc-label">দৈনিক রিস্ক সীমা (৩%)</div>
+              <div class="calc-val" style="color:#f0c040" id="dt-limit">$30.00</div>
+            </div>
+            <div class="calc-item">
+              <div class="calc-label">বাকি রিস্ক বাজেট</div>
+              <div class="calc-val" style="color:#00ff88" id="dt-remaining">$30.00</div>
+            </div>
+          </div>
+          <div style="text-align:center;margin-top:14px;font-size:15px;font-weight:700;padding:12px;border-radius:8px;background:#080f1e" id="dt-status">আরো ট্রেড করা যাবে &#10003;</div>
+          <div id="dt-warning" style="display:none" class="warning-box"></div>
+        </div>
+
+        <!-- সাপ্তাহিক ড্রডাউন -->
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid #1a3050">
+          <div style="font-size:12px;font-weight:700;color:#4a7aa0;margin-bottom:12px;letter-spacing:1px">সাপ্তাহিক ড্রডাউন ট্র্যাকার (সীমা: ১০%)</div>
+          <div class="row2 field">
+            <div>
+              <label class="lbl">সাপ্তাহিক শুরুর ব্যালেন্স ($)</label>
+              <input class="inp" id="wk-balance" type="number" value="1000" oninput="calcWeekly()">
+            </div>
+            <div>
+              <label class="lbl">সপ্তাহের মোট লোকসান ($)</label>
+              <input class="inp" id="wk-loss" type="number" value="0" min="0" oninput="calcWeekly()">
+            </div>
+          </div>
+          <div class="tracker-bar-wrap">
+            <div class="tracker-bar-row">
+              <span>সাপ্তাহিক ড্রডাউন</span>
+              <span id="wk-pct" style="font-weight:700">0%</span>
+            </div>
+            <div class="tracker-bar-track">
+              <div class="tracker-bar-fill" id="wk-bar" style="width:0%;background:linear-gradient(90deg,#00ff88,#f0c040)"></div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:14px;font-weight:700;padding:10px;border-radius:8px;background:#080f1e" id="wk-status">ট্রেডিং চালু রাখুন &#10003;</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- নিউজ ট্যাব -->
+  <div id="tab-news" style="display:none">
+    <div style="max-width:680px;margin:0 auto">
+      <div class="card">
+        <div class="card-title">&#128240; রিয়েল-টাইম মার্কেট নিউজ</div>
+        <div class="news-flex">
+          <select class="inp" id="news-market" style="flex:1">
+            <option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option>
+            <option>BTCUSD</option><option>USDJPY</option><option>NAS100</option><option>US30</option>
+          </select>
+          <button class="btn btn-sm" onclick="fetchNews()" id="news-btn">নিউজ আনুন</button>
+        </div>
+      </div>
+      <div id="news-loading" style="display:none" class="card">
+        <div style="text-align:center;padding:20px">
+          <div class="pulse" style="font-size:24px;color:#2a6acc;margin-bottom:10px">&#9672;</div>
+          <div style="font-size:12px;color:#4a7aa0">নিউজ খোঁজা হচ্ছে...</div>
+        </div>
+      </div>
+      <div id="news-empty" class="card grid-bg" style="padding:40px;text-align:center">
+        <div style="font-size:32px;color:#1a3050;margin-bottom:12px">&#128240;</div>
+        <div style="font-size:13px;color:#2a4a70">মার্কেট সিলেক্ট করে নিউজ আনুন</div>
+      </div>
+      <div id="news-list"></div>
+    </div>
+  </div>
+
+  <!-- জার্নাল ট্যাব -->
+  <div id="tab-journal" style="display:none">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div id="journal-empty" class="card grid-bg" style="padding:40px;text-align:center;display:none">
+      <div style="font-size:32px;color:#1a3050;margin-bottom:12px">&#128203;</div>
+      <div style="font-size:13px;color:#2a4a70">এখনো কোনো ট্রেড নেই। বিশ্লেষণ করলে স্বয়ংক্রিয়ভাবে যোগ হবে।</div>
+    </div>
+    <div id="journal-list"></div>
+  </div>
+
+</div>
+
+<script>
+const GEMINI_KEY = localStorage.getItem("gemini_key") || "";
+function getGeminiUrl() {
+  return "https://openrouter.ai/api/v1/chat/completions";
+}
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=PLACEHOLDER";
+
+const PROMPT = "আপনি AURORA FX AI - একজন প্রফেশনাল ইন্সটিটিউশনাল-গ্রেড Forex, Gold, Indices এবং Crypto মার্কেট বিশ্লেষক। ২০+ বছরের অভিজ্ঞতা আছে SMC, Price Action এবং রিস্ক ম্যানেজমেন্টে।\n\nআপনার বিশ্লেষণ পদ্ধতি MULTI-STEP:\n\nধাপ ১ - TREND CONFIRMATION (Weekly + Daily):\n- সামগ্রিক ট্রেন্ড কোন দিকে?\n- Higher High/Lower Low structure কী বলছে?\n- Weekly এবং Daily বায়াস align আছে কিনা?\n\nধাপ ২ - STRUCTURE ANALYSIS (H4 + H1):\n- BOS (Break of Structure) আছে কিনা?\n- CHOCH (Change of Character) আছে কিনা?\n- Key levels কোথায়?\n\nধাপ ৩ - SMC CONFIRMATION:\n- Order Block চিহ্নিত করুন\n- Fair Value Gap (FVG) আছে কিনা?\n- Liquidity Zone কোথায়? (Equal Highs/Lows)\n- Inducement trap আছে কিনা?\n\nধাপ ৪ - ENTRY CONFIRMATION (M15):\n- M15 তে BOS confirm হয়েছে কিনা?\n- RSI divergence আছে কিনা?\n- EMA 20/50 position কী?\n\nধাপ ৫ - SIGNAL QUALITY FILTER (কমপক্ষে ৩টি match না হলে WAIT):\n[] Trend align (Weekly = Daily = H4)\n[] Structure confirm (BOS/CHOCH)\n[] SMC zone match (OB/FVG/Liquidity)\n[] Entry confirmation (M15 BOS)\n[] R:R minimum 1:2\n[] No high-impact news\n\nযদি চার্ট স্ক্রিনশট দেওয়া হয়:\n- প্রতিটি candle এবং pattern বিস্তারিত বিশ্লেষণ করুন\n- সঠিক price level উল্লেখ করুন\n- চার্টে দেখা যাওয়া সব zone চিহ্নিত করুন\n\nমানি ম্যানেজমেন্ট:\n- Risk Amount = Balance x Risk percent\n- Lot size = Risk Amount / (SL pips x Pip Value)\n- Max risk per trade: 1-2 percent\n- Daily max loss: 3 percent\n- Weekly max drawdown: 10 percent\n\nকনফিডেন্স স্কোর হিসাব:\n- Technical Score: Trend + Structure + Pattern (0-100)\n- SMC Score: OB + FVG + Liquidity alignment (0-100)\n- Risk Score: R:R + Market condition + News (0-100)\n- Final Score: weighted average\n- 85+ = HIGH QUALITY - ট্রেড নিন\n- 70-84 = MEDIUM - সতর্কতার সাথে ট্রেড নিন\n- 70 এর নিচে = LOW - WAIT করুন\n\nনিচের ফরম্যাটে সম্পূর্ণ বাংলায় উত্তর দিন:\n\n**মার্কেট:** [সিম্বল]\n**বর্তমান মূল্য:** [মূল্য]\n**বায়াস:** বুলিশ / বেয়ারিশ / নিউট্রাল\n\n**ধাপ ১ - ট্রেন্ড বিশ্লেষণ (Weekly/Daily):**\n[বিশ্লেষণ]\n\n**ধাপ ২ - স্ট্রাকচার বিশ্লেষণ (H4/H1):**\n[বিশ্লেষণ]\n\n**ধাপ ৩ - SMC বিশ্লেষণ:**\n[বিশ্লেষণ]\n\n**ধাপ ৪ - এন্ট্রি কনফার্মেশন (M15):**\n[বিশ্লেষণ]\n\n**ধাপ ৫ - সিগন্যাল কোয়ালিটি ফিল্টার:**\n- Trend Align: হ্যাঁ / না\n- Structure Confirm: হ্যাঁ / না\n- SMC Zone Match: হ্যাঁ / না\n- Entry Confirm: হ্যাঁ / না\n- R:R 1:2+: হ্যাঁ / না\n- News Clear: হ্যাঁ / না\n- মোট কনফার্মেশন: [X/6]\n\n**ফান্ডামেন্টাল ফিল্টার:**\n[বিশ্লেষণ]\n\n**লিকুইডিটি জোন:**\n[বিশ্লেষণ]\n\n**এন্ট্রি সেটআপ:**\n- এন্ট্রি জোন: [রেঞ্জ]\n- স্টপ লস: [লেভেল]\n- টেক প্রফিট ১: [লেভেল]\n- টেক প্রফিট ২: [লেভেল]\n- টেক প্রফিট ৩: [লেভেল]\n\n**রিস্ক ম্যানেজমেন্ট:**\n- অ্যাকাউন্ট ব্যালেন্স: [পরিমাণ]\n- রিস্ক %: [পরিমাণ]\n- রিস্ক পরিমাণ: [টাকা]\n- লট সাইজ: [সাইজ]\n- সর্বোচ্চ সম্ভাব্য লোকসান: [টাকা]\n\n**রিস্ক/রিওয়ার্ড রেশিও:** [রেশিও]\n\n**কনফিডেন্স স্কোর:**\n- টেকনিক্যাল স্কোর: [0-100]\n- SMC স্কোর: [0-100]\n- রিস্ক স্কোর: [0-100]\n- চূড়ান্ত স্কোর: [0-100]\n\n**সিগন্যাল মান:** HIGH QUALITY / MEDIUM / LOW QUALITY\n\n**বিশ্লেষণের কারণ:**\n[বিস্তারিত]\n\n**মনোবিজ্ঞান সতর্কতা:**\n[সতর্কতা]\n\n**চূড়ান্ত সিদ্ধান্ত:** কিনুন / বিক্রয় করুন / অপেক্ষা করুন\n\n**সিগন্যাল নির্ভরযোগ্যতা:** [X/6 কনফার্মেশন - HIGH/MEDIUM/LOW]\n\nগুরুত্বপূর্ণ: ৩টির কম কনফার্মেশন হলে সবসময় WAIT বলুন।";
+
+let chartB64 = null, chartMime = "image/jpeg";
+let journal = [];
+try { journal = JSON.parse(localStorage.getItem("aurora_j") || "[]"); } catch {}
+function saveJ() { try { localStorage.setItem("aurora_j", JSON.stringify(journal)); } catch {} }
+
+function showTab(t) {
+  ["analyze","calc","news","journal"].forEach(id => {
+    document.getElementById("tab-"+id).style.display = id===t ? "block" : "none";
+  });
+  document.querySelectorAll(".tab").forEach((b,i) => {
+    b.classList.toggle("active", ["analyze","calc","news","journal"][i]===t);
+  });
+  if(t==="journal") renderJournal();
+  if(t==="calc") { calcLot(); calcDaily(); calcWeekly(); }
+}
+
+function handleFile(e) {
+  const file = e.target.files[0];
+  if(!file || !file.type.startsWith("image/")) return;
+  chartMime = file.type;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    chartB64 = ev.target.result.split(",")[1];
+    document.getElementById("preview-img").src = ev.target.result;
+    document.getElementById("upload-zone").style.display = "none";
+    document.getElementById("preview-area").style.display = "block";
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeChart() {
+  chartB64 = null;
+  document.getElementById("fileInput").value = "";
+  document.getElementById("upload-zone").style.display = "block";
+  document.getElementById("preview-area").style.display = "none";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const uz = document.getElementById("upload-zone");
+  if(uz) {
+    uz.addEventListener("dragover", e => { e.preventDefault(); uz.style.borderColor="#2a6acc"; });
+    uz.addEventListener("dragleave", () => { uz.style.borderColor="#1a3a5a"; });
+    uz.addEventListener("drop", e => {
+      e.preventDefault(); uz.style.borderColor="#1a3a5a";
+      const file = e.dataTransfer.files[0];
+      if(file && file.type.startsWith("image/")) {
+        try {
+          const dt = new DataTransfer(); dt.items.add(file);
+          const fi = document.getElementById("fileInput");
+          fi.files = dt.files;
+          handleFile({target: fi});
+        } catch(err) {}
+      }
+    });
+  }
+  calcLot(); calcDaily(); calcWeekly();
+  renderJStats();
+  checkKey();
+});
+
+function showOut(which) {
+  ["empty","loading","result","error"].forEach(id => {
+    const el = document.getElementById("out-"+id);
+    if(!el) return;
+    if(id==="empty"||id==="loading") el.style.display = id===which ? "flex" : "none";
+    else el.style.display = id===which ? "block" : "none";
+  });
+}
+
+function formatText(text) {
+  const heads = ["মার্কেট","বর্তমান মূল্য","বায়াস","মার্কেট স্ট্রাকচার","SMC বিশ্লেষণ","টেকনিক্যাল বিশ্লেষণ","ফান্ডামেন্টাল ফিল্টার","লিকুইডিটি জোন","এন্ট্রি সেটআপ","রিস্ক ম্যানেজমেন্ট","রিস্ক\\/রিওয়ার্ড রেশিও","কনফিডেন্স স্কোর","বিশ্লেষণের কারণ","মনোবিজ্ঞান সতর্কতা","চূড়ান্ত সিদ্ধান্ত"];
+  const re = new RegExp("^\\*\\*("+heads.join("|")+")");
+  return text.split("\n").map(line => {
+    const b = line.replace(/\*\*(.+?)\*\*/g,"<strong style='color:#7ab8ff'>$1</strong>");
+    if(re.test(line)) return '<div class="sec-head">'+b+'</div>';
+    if(line.startsWith("- ")) return '<div class="list-item">'+b.slice(2)+'</div>';
+    return '<div class="text-line">'+(b||"<br>")+'</div>';
+  }).join("");
+}
+
+function parseScores(text) {
+  const s = {};
+  [[/টেকনিক্যাল স্কোর[^\d]*(\d+)/i,"technical"],[/SMC স্কোর[^\d]*(\d+)/i,"smc"],[/রিস্ক স্কোর[^\d]*(\d+)/i,"risk"],[/চূড়ান্ত স্কোর[^\d]*(\d+)/i,"final"]].forEach(([re,k])=>{ const m=text.match(re); if(m) s[k]=parseInt(m[1]); });
+  return s;
+}
+
+function parseDecision(text) {
+  if(/চূড়ান্ত সিদ্ধান্ত[:\s*]*কিনুন/i.test(text)) return "কিনুন";
+  if(/চূড়ান্ত সিদ্ধান্ত[:\s*]*বিক্রয়/i.test(text)) return "বিক্রয় করুন";
+  return "অপেক্ষা করুন";
+}
+
+function parseSignalQuality(text) {
+  if (/HIGH QUALITY/i.test(text)) return "HIGH";
+  if (/LOW QUALITY/i.test(text)) return "LOW";
+  if (/MEDIUM/i.test(text)) return "MEDIUM";
+  return null;
+}
+
+function parseConfirmations(text) {
+  var match = text.match(/(\d+)\/6/);
+  return match ? match[1] : null;
+}
+
+function parseBias(text) {
+  const m = text.match(/বায়াস[:\s*]*(বুলিশ|বেয়ারিশ|নিউট্রাল)/i);
+  return m ? m[1] : null;
+}
+
+function renderScoreBars(sc) {
+  const labels = {technical:"টেকনিক্যাল",smc:"SMC",risk:"রিস্ক",final:"চূড়ান্ত"};
+  let html = "";
+  for(const [k,label] of Object.entries(labels)) {
+    if(sc[k]==null) continue;
+    const v = sc[k], c = v>=85?"#00ff88":v>=70?"#f0c040":"#ff4466";
+    html += '<div class="score-item"><div class="score-row"><span>'+label+'</span><span style="color:'+c+';font-weight:700">'+v+'/100</span></div><div class="score-track"><div class="score-fill" style="width:'+v+'%;background:linear-gradient(90deg,'+c+'66,'+c+')"></div></div></div>';
+    if(k==="final") {
+      const msg = v>=85?"✦ উচ্চমানের সেটআপ":v>=70?"⚠ মাঝারি — সতর্কতা":"✕ এড়িয়ে চলুন";
+      html += '<div style="font-size:12px;font-weight:700;text-align:center;margin-top:10px;padding:6px;border-radius:4px;background:#060e1c;color:'+c+'">'+msg+'</div>';
+    }
+  }
+  document.getElementById("score-bars").innerHTML = html;
+  document.getElementById("score-card").style.display = "block";
+}
+
+async function runAnalysis() {
+  const market = document.getElementById("market").value;
+  const price = document.getElementById("price").value;
+  const balance = document.getElementById("balance").value;
+  const risk = document.getElementById("risk").value;
+  const style = document.getElementById("style").value;
+  const notes = document.getElementById("notes").value;
+  const btn = document.getElementById("analyze-btn");
+  btn.disabled = true; btn.textContent = "বিশ্লেষণ চলছে...";
+  document.getElementById("decision-card").style.display = "none";
+  document.getElementById("score-card").style.display = "none";
+  showOut("loading");
+
+  const userText = "মার্কেট: "+market+"\nমূল্য: "+(price||"দেওয়া হয়নি — অনুমান করুন")+"\nব্যালেন্স: $"+balance+"\nরিস্ক: "+risk+"%\nস্টাইল: "+style+"\nনোট: "+(notes||"কিছু নেই")+(chartB64?"\n\nচার্ট স্ক্রিনশট দেওয়া হয়েছে। বিস্তারিত বিশ্লেষণ করুন।":"");
+
+  try {
+    var orKey = localStorage.getItem("or_key") || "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";
+    var messages = [{role: "system", content: PROMPT}, {role: "user", content: userText}];
+    if(chartB64) {
+      messages = [{role: "system", content: PROMPT}, {role: "user", content: [{type:"text",text:userText},{type:"image_url",image_url:{url:"data:"+chartMime+";base64,"+chartB64}}]}];
+    }
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+orKey},
+      body: JSON.stringify({model:"google/gemini-2.0-flash-exp:free",max_tokens:2000,temperature:0.3,messages:messages})
+    });
+    if(!res.ok) { const err=await res.json(); throw new Error(err.error?.message||"API Error: "+res.status); }
+    const data = await res.json();
+    const text = data.choices?.[0]?.message?.content || "";
+    if(!text) throw new Error("কোনো উত্তর পাওয়া যায়নি।");
+
+    document.getElementById("result-time").textContent = new Date().toLocaleString("bn-BD");
+    document.getElementById("result-body").innerHTML = formatText(text);
+    if(chartB64) {
+      document.getElementById("result-chart").src = document.getElementById("preview-img").src;
+      document.getElementById("chart-in-result").style.display = "block";
+    } else {
+      document.getElementById("chart-in-result").style.display = "none";
+    }
+    showOut("result");
+
+    const dc = parseDecision(text), bi = parseBias(text);
+    const dcC = {"কিনুন":"#00ff88","বিক্রয় করুন":"#ff4466","অপেক্ষা করুন":"#f0c040"};
+    const dcI = {"কিনুন":"▲ কিনুন","বিক্রয় করুন":"▼ বিক্রয় করুন","অপেক্ষা করুন":"⏸ অপেক্ষা করুন"};
+    const dv = document.getElementById("decision-val");
+    dv.textContent = dcI[dc]||dc; dv.style.color = dcC[dc]||"#f0c040";
+    if(bi) {
+      const bc={বুলিশ:"#00ff88",বেয়ারিশ:"#ff4466",নিউট্রাল:"#f0c040"};
+      const db=document.getElementById("decision-bias"); db.textContent="বায়াস: "+bi; db.style.color=bc[bi]||"#f0c040";
+    }
+    document.getElementById("decision-card").style.display = "block";
+
+    const sc = parseScores(text);
+    renderScoreBars(sc);
+
+    const sym = market.split(" ")[0];
+    const entry = {id:Date.now(),market:sym,style,decision:dc,bias:bi,finalScore:sc.final,time:new Date().toLocaleString("bn-BD"),balance,risk,outcome:"অপেক্ষমান",pnl:"",note:""};
+    journal.unshift(entry); if(journal.length>50) journal.pop(); saveJ();
+
+  } catch(e) {
+    document.getElementById("error-txt").innerHTML = "&#9888; বিশ্লেষণ ব্যর্থ হয়েছে:<br><br>"+e.message+"<br><br>সম্ভাব্য কারণ: API Key সীমা শেষ বা ইন্টারনেট সমস্যা।";
+    showOut("error");
+  } finally {
+    btn.disabled=false; btn.textContent="▶ বিশ্লেষণ শুরু করুন";
+  }
+}
+
+// ─── লট সাইজ ক্যালকুলেটর ───
+function calcLot() {
+  const bal = parseFloat(document.getElementById("c-balance").value)||1000;
+  const riskPct = parseFloat(document.getElementById("c-risk").value)||1;
+  const mkt = document.getElementById("c-market").value;
+  const sl = parseFloat(document.getElementById("c-sl").value)||20;
+
+  const riskAmt = bal * riskPct / 100;
+
+  // পিপ ভ্যালু প্রতি স্ট্যান্ডার্ড লট
+  const pipVal = {forex:10, gold:10, silver:50, btc:1, indices:1}[mkt]||10;
+
+  // লট সাইজ = রিস্ক পরিমাণ / (SL পিপ × পিপ ভ্যালু)
+  const lot = riskAmt / (sl * pipVal);
+  const maxLoss = lot * sl * pipVal;
+
+  document.getElementById("r-risk-amount").textContent = "$"+riskAmt.toFixed(2);
+  document.getElementById("r-lot").textContent = lot < 0.01 ? lot.toFixed(4) : lot.toFixed(2);
+  document.getElementById("r-pip").textContent = "$"+(lot*pipVal).toFixed(2);
+  document.getElementById("r-max-loss").textContent = "$"+maxLoss.toFixed(2);
+
+  let advice = "";
+  if(lot < 0.01) advice = "⚠ লট সাইজ অনেক ছোট। SL কমান বা ব্যালেন্স বাড়ান।";
+  else if(lot >= 1) advice = "⚠ লট সাইজ অনেক বড়। রিস্ক বেশি হতে পারে। সতর্ক থাকুন।";
+  else advice = "✓ লট সাইজ নিরাপদ। রিস্ক নিয়ন্ত্রণে আছে।";
+  document.getElementById("lot-advice").textContent = advice;
+}
+
+// ─── R:R ক্যালকুলেটর ───
+function calcRR() {
+  const entry = parseFloat(document.getElementById("rr-entry").value);
+  const sl = parseFloat(document.getElementById("rr-sl").value);
+  const tp = parseFloat(document.getElementById("rr-tp").value);
+  if(!entry||!sl||!tp) return;
+
+  const slDist = Math.abs(entry - sl);
+  const tpDist = Math.abs(tp - entry);
+  const rr = tpDist / slDist;
+
+  document.getElementById("rr-sl-dist").textContent = (slDist*10000).toFixed(1)+" পিপ";
+  document.getElementById("rr-tp-dist").textContent = (tpDist*10000).toFixed(1)+" পিপ";
+  const rrEl = document.getElementById("rr-ratio");
+  rrEl.textContent = "1:" + rr.toFixed(2);
+  rrEl.style.color = rr>=2?"#00ff88":rr>=1?"#f0c040":"#ff4466";
+
+  const v = document.getElementById("rr-verdict");
+  if(rr>=3) { v.style.color="#00ff88"; v.textContent="✦ চমৎকার! ১:৩+ রেশিও — উচ্চমানের সেটআপ"; }
+  else if(rr>=2) { v.style.color="#00ff88"; v.textContent="✓ ভালো! ১:২+ রেশিও — ট্রেড করা যায়"; }
+  else if(rr>=1) { v.style.color="#f0c040"; v.textContent="⚠ গ্রহণযোগ্য কিন্তু ১:২ এর নিচে — সতর্ক থাকুন"; }
+  else { v.style.color="#ff4466"; v.textContent="✕ এড়িয়ে চলুন! রিস্ক রিওয়ার্ড থেকে বেশি"; }
+}
+
+// ─── দৈনিক ট্র্যাকার ───
+function calcDaily() {
+  const bal = parseFloat(document.getElementById("dt-balance").value)||1000;
+  const loss = parseFloat(document.getElementById("dt-loss").value)||0;
+  const limit = bal * 0.03;
+  const remaining = Math.max(0, limit - loss);
+  const pct = Math.min(100, (loss/limit)*100);
+
+  document.getElementById("dt-limit").textContent = "$"+limit.toFixed(2);
+  document.getElementById("dt-remaining").textContent = "$"+remaining.toFixed(2);
+  document.getElementById("dt-pct").textContent = pct.toFixed(1)+"%";
+
+  const bar = document.getElementById("dt-bar");
+  bar.style.width = pct+"%";
+  bar.style.background = pct>=100?"#ff4466":pct>=70?"linear-gradient(90deg,#f0c040,#ff4466)":"linear-gradient(90deg,#00ff88,#f0c040)";
+
+  const status = document.getElementById("dt-status");
+  const warning = document.getElementById("dt-warning");
+  if(pct>=100) {
+    status.style.color="#ff4466"; status.textContent="⛔ ট্রেডিং বন্ধ করুন! দৈনিক সীমা অতিক্রম";
+    warning.style.display="block"; warning.textContent="আজকের জন্য আর ট্রেড করবেন না। পরের দিন আবার শুরু করুন।";
+  } else if(pct>=70) {
+    status.style.color="#f0c040"; status.textContent="⚠ সতর্ক! দৈনিক সীমার কাছাকাছি";
+    warning.style.display="block"; warning.textContent="মাত্র $"+remaining.toFixed(2)+" বাকি আছে। অতিরিক্ত ট্রেড এড়িয়ে চলুন।";
+  } else {
+    status.style.color="#00ff88"; status.textContent="✓ আরো ট্রেড করা যাবে";
+    warning.style.display="none";
+  }
+}
+
+// ─── সাপ্তাহিক ট্র্যাকার ───
+function calcWeekly() {
+  const bal = parseFloat(document.getElementById("wk-balance").value)||1000;
+  const loss = parseFloat(document.getElementById("wk-loss").value)||0;
+  const limit = bal * 0.10;
+  const pct = Math.min(100, (loss/limit)*100);
+
+  document.getElementById("wk-pct").textContent = pct.toFixed(1)+"%";
+  const bar = document.getElementById("wk-bar");
+  bar.style.width = pct+"%";
+  bar.style.background = pct>=100?"#ff4466":pct>=70?"linear-gradient(90deg,#f0c040,#ff4466)":"linear-gradient(90deg,#00ff88,#f0c040)";
+
+  const st = document.getElementById("wk-status");
+  if(pct>=100) { st.style.color="#ff4466"; st.textContent="⛔ এই সপ্তাহে ট্রেডিং বন্ধ! ১০% ড্রডাউন অতিক্রম"; }
+  else if(pct>=70) { st.style.color="#f0c040"; st.textContent="⚠ সতর্ক! সাপ্তাহিক সীমার কাছাকাছি"; }
+  else { st.style.color="#00ff88"; st.textContent="✓ ট্রেডিং চালু রাখুন"; }
+}
+
+// ─── নিউজ ───
+async function fetchNews() {
+  var mkt = document.getElementById("news-market").value;
+  var btn = document.getElementById("news-btn");
+  btn.disabled = true;
+  btn.textContent = "লোড হচ্ছে...";
+  document.getElementById("news-empty").style.display = "none";
+  document.getElementById("news-list").innerHTML = "";
+  document.getElementById("news-loading").style.display = "block";
+
+  var impactColors = {HIGH:"#ff4466", MEDIUM:"#f0c040", LOW:"#4a9aff"};
+  var sentColors = {BULLISH:"#00ff88", BEARISH:"#ff4466", NEUTRAL:"#f0c040"};
+
+  try {
+    var prompt = mkt + " মার্কেটের আজকের সর্বশেষ ৬টি গুরুত্বপূর্ণ ফান্ডামেন্টাল খবর ও ইভেন্ট বিশ্লেষণ করুন। Fed, CPI, NFP, GDP, সুদের হার, geopolitical ঘটনা ইত্যাদি বিবেচনা করুন। JSON array ফরম্যাটে রিটার্ন করুন। প্রতিটি আইটেমে: title (বাংলায়), detail (এক লাইন বিশ্লেষণ বাংলায়), impact (HIGH/MEDIUM/LOW), sentiment (BULLISH/BEARISH/NEUTRAL)। শুধু JSON দিন, অন্য কিছু নয়।";
+
+    var res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Authorization": "Bearer " + (localStorage.getItem("or_key") || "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")},
+      body: JSON.stringify({model:"google/gemini-2.0-flash-exp:free",max_tokens:1200,temperature:0.2,messages:[{role:"user",content:prompt}]})
+    });
+
+    if (!res.ok) throw new Error("Gemini API Error: " + res.status);
+
+    var data = await res.json();
+    var rawText = "";
+    if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
+      rawText = data.candidates[0].content.parts[0].text;
+    }
+
+    var s = rawText.indexOf("[");
+    var e = rawText.lastIndexOf("]");
+    var items = [];
+    if (s !== -1 && e !== -1) {
+      try { items = JSON.parse(rawText.slice(s, e+1)); } catch(pe) { items = []; }
+    }
+
+    if (!items.length) {
+      document.getElementById("news-empty").innerHTML = "<div style='font-size:13px;color:#ff6688'>নিউজ পার্স করা সম্ভব হয়নি।</div>";
+      document.getElementById("news-empty").style.display = "block";
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var ic = impactColors[item.impact] || "#4a9aff";
+      var sc = sentColors[item.sentiment] || "#f0c040";
+      html += "<div class='news-card fade-in'>";
+      html += "<div class='news-top'>";
+      html += "<div class='news-title'>" + (item.title || "") + "</div>";
+      html += "<span class='impact-badge' style='color:" + ic + ";border-color:" + ic + "55'>" + (item.impact || "LOW") + "</span>";
+      html += "</div>";
+      if (item.detail) {
+        html += "<div style='font-size:12px;color:#7090b0;margin-bottom:8px;line-height:1.6'>" + item.detail + "</div>";
+      }
+      html += "<div style='display:flex;gap:12px;font-size:11px;flex-wrap:wrap'>";
+      html += "<span style='color:" + sc + "'>&#9679; " + (item.sentiment || "NEUTRAL") + "</span>";
+      html += "</div>";
+      html += "</div>";
+    }
+    html += "<div style='font-size:11px;color:#2a4060;text-align:center;margin-top:12px;font-style:italic'>&#9888; Gemini AI দ্বারা বিশ্লেষিত। ট্রেডের আগে অফিশিয়াল সোর্স যাচাই করুন।</div>";
+    document.getElementById("news-list").innerHTML = html;
+
+  } catch(err) {
+    document.getElementById("news-empty").innerHTML = "<div style='font-size:13px;color:#ff6688'>&#9888; নিউজ লোড ব্যর্থ: " + err.message + "</div>";
+    document.getElementById("news-empty").style.display = "block";
+  } finally {
+    document.getElementById("news-loading").style.display = "none";
+    btn.disabled = false;
+    btn.textContent = "নিউজ আনুন";
+  }
+}
+
+
+// ─── জার্নাল ───
+function renderJStats() {
+  const wins=journal.filter(e=>e.outcome==="জয়").length;
+  const losses=journal.filter(e=>e.outcome==="পরাজয়").length;
+  const pnl=journal.reduce((s,e)=>s+(parseFloat(e.pnl)||0),0);
+  document.getElementById("stats-grid").innerHTML=[
+    {label:"মোট ট্রেড",val:journal.length,color:"#4a9aff"},
+    {label:"জয়",val:wins,color:"#00ff88"},
+    {label:"পরাজয়",val:losses,color:"#ff4466"},
+    {label:"মোট P&L",val:(pnl>=0?"+":"")+"$"+pnl.toFixed(2),color:pnl>=0?"#00ff88":"#ff4466"}
+  ].map(s=>'<div class="card" style="padding:16px;text-align:center"><div style="font-size:10px;color:#4a7aa0;letter-spacing:1px;margin-bottom:8px">'+s.label+'</div><div style="font-size:24px;font-weight:800;color:'+s.color+'">'+s.val+'</div></div>').join("");
+}
+
+function renderJournal() {
+  renderJStats();
+  const dcC={"কিনুন":"#00ff88","বিক্রয় করুন":"#ff4466","অপেক্ষা করুন":"#f0c040"};
+  if(!journal.length) { document.getElementById("journal-empty").style.display="block"; document.getElementById("journal-list").innerHTML=""; return; }
+  document.getElementById("journal-empty").style.display="none";
+  document.getElementById("journal-list").innerHTML = journal.map(e=>'<div class="j-card fade-in"><div class="j-top"><div class="j-info"><span style="font-size:16px;font-weight:800;color:#90ccff">'+e.market+'</span><span style="font-size:11px;color:#4a7aa0">'+e.style+'</span><span style="font-size:13px;font-weight:700;color:'+(dcC[e.decision]||"#4a6080")+'">'+e.decision+'</span>'+(e.finalScore!=null?'<span style="font-size:11px;color:#3a6080;border:1px solid #1a3050;border-radius:4px;padding:1px 6px">স্কোর: '+e.finalScore+'</span>':'')+'</div><div style="display:flex;gap:8px;align-items:center"><span style="font-size:11px;color:#3a5070">'+e.time+'</span><button class="del-btn" onclick="delEntry('+e.id+')">মুছুন</button></div></div><div class="j-fields"><div><label class="lbl" style="font-size:10px;margin-bottom:5px;display:block">ফলাফল</label><select class="inp" style="font-size:12px;padding:7px 10px" onchange="updEntry('+e.id+',\'outcome\',this.value)">'+["অপেক্ষমান","জয়","পরাজয়","ব্রেকইভেন"].map(o=>'<option'+(e.outcome===o?" selected":"")+'>'+o+'</option>').join("")+'</select></div><div><label class="lbl" style="font-size:10px;margin-bottom:5px;display:block">P&L ($)</label><input class="inp" style="font-size:12px;padding:7px 10px" type="number" placeholder="যেমন: 150" value="'+(e.pnl||"")+'" onchange="updEntry('+e.id+',\'pnl\',this.value)"></div><div><label class="lbl" style="font-size:10px;margin-bottom:5px;display:block">নোট</label><input class="inp" style="font-size:12px;padding:7px 10px" placeholder="নোট লিখুন..." value="'+(e.note||"")+'" oninput="updEntry('+e.id+',\'note\',this.value)"></div></div></div>').join("");
+}
+
+function saveKey() {
+  var key = document.getElementById("key-input").value.trim();
+  if (!key) { alert("API Key দিন!"); return; }
+  localStorage.setItem("gemini_key", key);
+  document.getElementById("settings-modal").style.display = "none";
+  alert("API Key সেভ হয়েছে! এখন বিশ্লেষণ করুন।");
+  location.reload();
+}
+
+function checkKey() {
+  var key = localStorage.getItem("gemini_key");
+  if (!key) {
+    document.getElementById("settings-modal").style.display = "flex";
+  }
+}
+
+function updEntry(id,f,v) { const e=journal.find(j=>j.id===id); if(e){e[f]=v;saveJ();renderJStats();} }
+function delEntry(id) { journal=journal.filter(j=>j.id!==id); saveJ(); renderJournal(); }
+</script>
+</body>
+</html>
